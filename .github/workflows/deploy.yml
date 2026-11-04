@@ -18,6 +18,7 @@ jobs:
           key: ${{ secrets.SSH_KEY }}
           port: 22
           script: |
-            cd /app/progweb
-            git pull origin main
-            docker compose up --build -d
+          echo "Deploy disattivato temporaneamente"
+            # cd /app/progweb
+            # git pull origin main
+            # docker compose up --build -d
