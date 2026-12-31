@@ -23,11 +23,11 @@ public class SecurityConfig {
 
         http
                 .csrf(csrf -> csrf.disable())
+                //backend stateless
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         //PUBLIC ENDPOINTS
                         .requestMatchers("/api/v1/auth/**").permitAll()
-
                         //SOLO ADMIN
                         .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
                         //SOLO DIPENDENTI

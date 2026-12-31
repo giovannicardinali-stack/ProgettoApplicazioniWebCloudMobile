@@ -1,74 +1,67 @@
-﻿# ProgettoApplicazioniWebCloudMobile
-
-#piattaforma per la gestione di progetti e task
+﻿# piattaforma per la gestione di progetti e task
 
 ## Architettura 
-```mermaid
-graph TD
-    User((Utente)) -->|HTTPS| Frontend[Frontend React]
-    Frontend -->|API REST| Backend[Backend Spring Boot]
-    Backend -->|JPA| DB[(Database PostgreSQL)]
-```
-```mermaid
-graph TB
-    subgraph Host_OS [Host OS / Cloud Server]
-        direction TB
-        
-        subgraph Ports_Exposed [Porte Esposte all'Esterno]
-            P3000[Porta 3000]
-            P8080[Porta 8080]
-            P8432[Porta 8432]
-        end
 
-        subgraph Docker_Network [Rete Interna Docker: progweb_default]
-            direction LR
-            FE[Container: frontend_demo_container <br> Port: 80]
-            BE[Container: backend_demo_container <br> Port: 8080]
-            DB_C[Container: postgres_demo_container <br> Port: 5432]
-        end
+```mermaid
+flowchart TB
+    USER(["User / Browser"])
 
-        subgraph Docker_Volumes [Volumi Persistenti]
-            VOL[(postgres_data)]
-        end
+    subgraph FRONTEND["FRONTEND"]
+        direction LR
+        REACT["React"]
+        NGINX["Nginx<br/>Web Server & Reverse Proxy"]
+        REACT --> NGINX
     end
 
-    %% Mappatura delle porte dall'esterno ai container
-    P3000 -->|Mappa su 80| FE
-    P8080 -->|Mappa su 8080| BE
-    P8432 -->|Mappa su 5432| DB_C
+    subgraph BACKEND["BACKEND"]
+        direction TB
+        JAVA["Java"]
+        SPRING["Spring Boot<br/>REST API"]
+        JAVA --> SPRING
+    end
 
-    %% Comunicazione interna tra i container
-    FE -->|Chiamate API| BE
-    BE -->|Query JDBC| DB_C
+    subgraph DATABASE["DATA LAYER"]
+        direction LR
+        POSTGRES[("PostgreSQL")]
+        REDIS[("Redis")]
+    end
 
-    %% Collegamento volumi
-    DB_C <-->|Persistenza dati| VOL
+    USER -->|"HTTP"| NGINX
+    NGINX -->|"/api/*"| SPRING
+    SPRING --> POSTGRES
+    SPRING --> REDIS
+
+    style FRONTEND fill:#e8f1ff,stroke:#4b83c5,color:#17365d
+    style BACKEND fill:#e8f5e9,stroke:#4d9b61,color:#1b4332
+    style DATABASE fill:#fff4df,stroke:#d69e36,color:#754c00
 ```
 
 ## Scelte Progettuali:
-Backend (Spring Boot): Scelto per la sua robustezza, la facilità di integrazione con database relazionali e la gestione sicura dell'autenticazione tramite token JWT.
+- Backend (Spring Boot): Scelto per la sua robustezza, la facilità di integrazione con database relazionali e la gestione sicura dell'autenticazione tramite token JWT.
+- Frontend (React + TypeScript): Utilizzato per creare un'interfaccia utente reattiva, modulare e performante, sfruttando componenti riutilizzabili.
+-Persistenza (PostgreSQL): Database relazionale utilizzato per garantire l'integrità dei dati relativi a utenti, progetti e task.
+- Containerizzazione (Docker): L'intero ambiente è configurato con Docker Compose per garantire che l'applicazione sia facilmente avviabile su qualsiasi macchina senza configurazioni manuali complesse.
 
-Frontend (React + TypeScript): Utilizzato per creare un'interfaccia utente reattiva, modulare e performante, sfruttando componenti riutilizzabili.
-
-Persistenza (PostgreSQL): Database relazionale utilizzato per garantire l'integrità dei dati relativi a utenti, progetti e task.
-
-Containerizzazione (Docker): L'intero ambiente è configurato con Docker Compose per garantire che l'applicazione sia facilmente avviabile su qualsiasi macchina senza configurazioni manuali complesse.
-
+## Pre-requisiti
+1) Docker
+2) Docker compose
 
 ## Istruzioni di Build e Run:
-Per avviare l'applicazione in locale, assicurarsi di avere Docker e Docker Compose installati.
 
-Clonare il repository:
-
+### 1. Clonare il repository:
+```bash
 git clone [https://github.com/giovannicardinali-stack/ProgettoApplicazioniWebCloudMobile]
-Configurazione:
+```
+### 2. Configurazione:
+
 Copiare il file .env.example e rinominarlo in .env modificando i campi per le variabili di ambiente
 
 ## Avvio dei servizi:
 Eseguire il comando dalla cartella principale:
 
-Bash
+```bash
 docker compose up --build
+```
 
 Accesso all'applicazione:
 
@@ -77,12 +70,15 @@ Frontend: http://localhost:3000
 Backend API: http://localhost:8080
 
 
-
 link pubblico: http://167.233.211.211:3000/
 
-Credenziali
-username: dipendente, password: dipendente;
-username: admin, password: admin
+### Credenziali di test
+- Dipendente:
+  - username: dipendente
+  - password: dipendente;
+- Admin:
+  - username: admin
+  - password: admin
 
 ## Pipeline
 Questo progetto utilizza un sistema di **Continuous Deployment (CD)** automatizzato tramite **GitHub Actions**.

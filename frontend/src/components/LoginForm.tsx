@@ -3,13 +3,14 @@ import axios from "axios";
 import api from "../services/api";
 import { useAuth } from "../services/AuthContext";
 
-//per usare loginform bisogna passare una funzione chiamata onLoginSuccess
+
 interface LoginProps {
   onLoginSuccess: (ruolo: string) => void;
 }
 
 //dichiarazione componente LoginForm
 const LoginForm = ({ onLoginSuccess }: LoginProps) => {
+
   const [username, setUsername] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   //variabile per mettere il button di login in fase di "caricamento"
@@ -27,16 +28,23 @@ const LoginForm = ({ onLoginSuccess }: LoginProps) => {
     setIsLoading(true);
 
     try {
+
+      //registrazione
       if (isRegistering) {
         await api.post("/api/v1/auth/register", { username, password });
         alert("Registrazione completata! Ora puoi effettuare il login.");
         setIsRegistering(false);
-      } else {
+      }
+
+      //login
+      else {
+        //risposta http
         const response = await api.post("/api/v1/auth/login", {
           username,
           password,
         });
 
+        //salva i dati della risposta del backends
         const { ruolo, nomeUtenteLoggato } = response.data;
 
         if (ruolo) {

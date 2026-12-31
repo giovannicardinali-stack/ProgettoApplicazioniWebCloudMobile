@@ -22,11 +22,11 @@ services:
       context: ./demo
     container_name: backend_demo_container
     environment:
-      - DB_HOST=postgres-db        #nome del servizio
+      - DB_HOST=postgres-db        
       - DB_PORT=5432               #Porta interna del container Postgres
-      - DB_NAME=${DB_NAME}         #Prende dal .env
-      - DB_USER=${DB_USER}         #Prende dal .env
-      - DB_PASSWORD=${DB_PASSWORD} #Prende dal .env
+      - DB_NAME=${DB_NAME}         
+      - DB_USER=${DB_USER}         
+      - DB_PASSWORD=${DB_PASSWORD} 
       - SPRING_DATA_REDIS_HOST=redis
       - SPRING_DATA_REDIS_PORT=6379
     depends_on:
